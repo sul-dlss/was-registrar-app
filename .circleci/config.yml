@@ -13,8 +13,5 @@ workflows:
       - ruby-rails/test-rails:
           name: test
           install-chrome: true
+          build-assets: true
           context: dlss
-          before-test:
-            - run:
-                name: compile assets
-                command: bundle exec rails test:prepare
