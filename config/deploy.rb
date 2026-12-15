@@ -22,7 +22,7 @@ set :deploy_to, "/opt/app/was/#{fetch(:application)}"
 # set :pty, true
 
 # Default value for :linked_files is []
-set :linked_files, %w[config/database.yml config/honeybadger.yml config/secrets.yml]
+set :linked_files, %w[config/honeybadger.yml config/secrets.yml]
 
 # Default value for linked_dirs is []
 set :linked_dirs, %w[log config/settings vendor/bundle public/system tmp/pids]
@@ -36,8 +36,9 @@ set :linked_dirs, %w[log config/settings vendor/bundle public/system tmp/pids]
 # All deployed environments run in the production Rails env
 set :rails_env, 'production'
 
-# Allow dlss-capistrano to manage sidekiq via systemd
-set :sidekiq_systemd_use_hooks, true
+# Manage SolidQueue via systemd (from dlss-capistrano gem)
+set :solid_queue_systemd_role, :app
+set :solid_queue_systemd_use_hooks, true
 
 # honeybadger_env otherwise defaults to rails_env
 set :honeybadger_env, fetch(:stage)
