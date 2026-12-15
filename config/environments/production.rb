@@ -59,8 +59,8 @@ Rails.application.configure do
 
   # Replace the default in-process and non-durable queuing backend for Active Job.
   # config.active_job.queue_adapter = :resque
-  config.active_job.queue_adapter = :sidekiq
-  config.active_job.queue_name_prefix = 'was_registrar_app_production'
+  config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   config.action_mailer.perform_caching = false
   # Ignore bad email addresses and do not raise email delivery errors.

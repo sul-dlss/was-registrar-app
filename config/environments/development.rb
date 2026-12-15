@@ -46,9 +46,8 @@ Rails.application.configure do
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
-  # Use a real queuing backend for Active Job (and separate queues per environment).
-  config.active_job.queue_adapter = :sidekiq
-  config.active_job.queue_name_prefix = 'was_registrar_app_development'
+  config.active_job.queue_adapter = :solid_queue
+  config.solid_queue.connects_to = { database: { writing: :queue } }
 
   # From Rails 7.2 config:
   # Raise exceptions for disallowed deprecations.

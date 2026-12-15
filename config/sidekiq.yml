@@ -1,6 +1,0 @@
-# Setting concurrency to 1 to avoid slamming WASAPI providers
-:concurrency: 1
-:queues:
-  - was_registrar_app_production_default
-  - was_registrar_app_development_default
-  - default

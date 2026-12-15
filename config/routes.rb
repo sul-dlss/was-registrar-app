@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require 'sidekiq/web'
-
 Rails.application.routes.draw do
   # For details on the DSL available within this file, see http://guides.rubyonrails.org/routing.html
   root to: 'home#index'
@@ -13,5 +11,5 @@ Rails.application.routes.draw do
 
   resources :registration_jobs, only: %i[index create new]
 
-  mount Sidekiq::Web => '/queues'
+  mount MissionControl::Jobs::Engine, at: '/jobs'
 end

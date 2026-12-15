@@ -18,7 +18,10 @@ module WasRegistrarApp
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
-    # Add timestamps to all loggers (both Rack-based ones and e.g. Sidekiq's)
+    # Like the rest of the app, /jobs relies on access restrictions in front of Rails.
+    config.mission_control.jobs.http_basic_auth_enabled = false
+
+    # Add timestamps to all loggers (both Rack-based ones and e.g. Solid Queue's)
     config.log_formatter = proc do |severity, datetime, _progname, msg|
       "[#{datetime.to_fs(:iso8601)}] [#{severity}] #{msg}\n"
     end

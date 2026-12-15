@@ -13,84 +13,37 @@ WAS Registrar App is the successor to the [Web Registrar](https://github.com/sul
 
 ## Requirements
 * Ruby 4.0.7
-* Docker / Docker-Compose (optional)
-* npm for building assets
+* Node and yarn for building assets
+* Docker / Docker Compose (for Postgres)
+* tmux (required by [overmind](https://github.com/DarthSim/overmind), which `bin/dev` uses)
 
-## Setup
-### To use Postgres container (instead of local Postgres)
+## Running locally
 ```
-docker compose up -d db
-```
-
-### Setup the db
-```
-RAILS_ENV=test rake db:create db:migrate
+docker compose up -d
+bin/setup
 ```
 
-### To use Redis container (instead of local Redis)
-```
-docker compose up -d redis
-```
+`bin/setup` installs gems and JS packages, prepares the databases (including the Solid Queue database), and starts the app with `bin/dev`. Afterwards, `docker compose up -d` and `bin/dev` are enough.
 
+`bin/dev` starts the Rails server, css/js bundling, and the Solid Queue workers. The app will be available on [http://localhost:3000](http://localhost:3000).
+
+To run several checkouts at once (e.g., git worktrees), give each its own port: `PORT=3001 bin/dev`.
 
 ## Tests
 ```
 bin/rails test:prepare
-bundle exec rubocop
-bundle exec rspec
-```
-
-## Run with docker
-```
-docker compose up -d db
-docker compose run web rake db:setup
-docker compose up -d
-```
-The app will now be available on [http://localhost:3000](http://localhost:3000).
-
-As you make changes (e.g., to gems), you will need to rebuild the web container:
-```
-docker compose stop web
-docker compose build web
-docker compose up -d
-```
-
-## Run locally
-
-First install foreman (foreman is not supposed to be in the Gemfile, See this [wiki article](https://github.com/ddollar/foreman/wiki/Don't-Bundle-Foreman) ):
-
-```
-gem install foreman
-```
-
-Then you can run
-```
-bin/dev
-```
-This starts css/js bundling and the development server
-
-Alernatively, you can start use docker compose:
-```
-docker compose up -d
-```
-
-if you want to run the web container in interactive mode, stop it first and then run it so it will show interactive live output:
-```
-docker compose stop web
-docker compose run --service-ports web
+bin/rubocop
+bin/rspec
 ```
 
 ## Background processing
-Background processing is performed by [Sidekiq](https://github.com/mperham/sidekiq).
+Background processing is performed by [Solid Queue](https://github.com/rails/solid_queue), using a separate `queue` database. Workers are configured in `config/queue.yml`: a single worker processes one job at a time (to avoid slamming WASAPI providers) and also runs recurring tasks from `config/recurring.yml`.
 
-Sidekiq can be monitored from [/queues](http://localhost:3000/queues).
+Jobs can be monitored from [/jobs](http://localhost:3000/jobs) (Mission Control).
 
-For more information on configuring and deploying Sidekiq, see this [doc](https://github.com/sul-dlss/DevOpsDocs/blob/main/projects/sul-requests/background_jobs.md).
+The workers are started locally by `bin/dev` (or run `bin/jobs`).
 
-To run a Sidekiq worker locally:
-```
-bundle exec sidekiq
-```
+In deployed environments, the workers run as the `solid_queue` systemd service, which is stopped and started by Capistrano. Database connection settings are provided by environment variables (`DATABASE_USERNAME`, `DATABASE_PASSWORD`, `DATABASE_HOSTNAME`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_QUEUE_NAME`), which puppet sets.
 
 ## Deploying
 To deploy to [stage](https://was-registrar-app-stage.stanford.edu): `bundle exec cap stage deploy`
@@ -148,7 +101,7 @@ RAILS_ENV=production bin/rake remediate['druid:gq319xk9269','14373','shl','1']
 
 ### Steps
 
-1. Stop the redis queues: https://was-registrar-app-stage.stanford.edu/queues/
+1. Pause the queues: https://was-registrar-app-stage.stanford.edu/jobs/
 2. [Reset the database](https://github.com/sul-dlss/DeveloperPlaybook/blob/main/best-practices/db_reset.md) including seeding.
 3. Verify the default collection has been created and no jobs are reported
 4. Run the `web_archive_accessioning_spec` (`bundle exec rspec spec/features/web_archiving_accessioning_spec.rb`) integration test and verify that a `One-time WARC` is created.
